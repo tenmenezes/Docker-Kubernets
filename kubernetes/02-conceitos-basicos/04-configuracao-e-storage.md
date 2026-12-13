@@ -113,16 +113,25 @@ spec:
   resources:
     requests:
       storage: 10Gi
----
-# trecho do spec do Pod:
-# volumes:
-# - name: dados
-# persistentVolumeClaim:
-# claimName: dados-postgres
-# containers[0].volumeMounts:
-# - name: dados
-# mountPath: /var/lib/postgresql/data
 ```
+
+E o trecho do spec do Pod que usa esse PVC:
+
+```yaml
+spec:
+  volumes:
+    - name: dados
+      persistentVolumeClaim:
+        claimName: dados-postgres
+  containers:
+    - name: postgres
+      image: postgres:16
+      volumeMounts:
+        - name: dados
+          mountPath: /var/lib/postgresql/data
+```
+
+O `name` liga as duas partes: o volume `dados` é declarado em `volumes` e montado no container em `volumeMounts`.
 
 ### Como persistir dados em aplicações stateful? (resposta direta)
 

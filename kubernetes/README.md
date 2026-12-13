@@ -1,4 +1,4 @@
-# ![Docker icon](https://skillicons.dev/icons?i=kubernetes) Meus estudos em Kubernetes
+# ![Kubernetes icon](https://skillicons.dev/icons?i=kubernetes) Meus estudos em Kubernetes
 
 Anotações de introdução ao Kubernetes, organizadas em trilha progressiva.
 
@@ -20,9 +20,9 @@ flowchart LR
 2. [Arquitetura do cluster](./01-fundamentos/02-arquitetura-cluster.md) — Cluster, Node, Control Plane (API Server, Scheduler, Controller Manager, etcd), Worker Node (kubelet, kube-proxy, Container Runtime)
 
 ### [02 — Conceitos básicos](./02-conceitos-basicos/)
-1. [Pods e Containers](./02-conceitos-basicos/01-pods-e-containers.md) — a menor unidade do K8s, ciclo de vida, efemeridade
+1. [Pods e Containers](./02-conceitos-basicos/01-pods-e-containers.md) — a menor unidade do K8s, ciclo de vida, efemeridade, sidecars
 2. [Workloads](./02-conceitos-basicos/02-workloads.md) — Deployment, ReplicaSet, StatefulSet, DaemonSet, Job e CronJob
-3. [Rede: Services e Ingress](./02-conceitos-basicos/03-rede-services-ingress.md) — balanceamento de carga, comunicação no cluster, tipos de Service, Ingress
+3. [Rede: Services e Ingress](./02-conceitos-basicos/03-rede-services-ingress.md) — balanceamento de carga, comunicação no cluster, tipos de Service, Ingress e Gateway API
 4. [Configuração e Storage](./02-conceitos-basicos/04-configuracao-e-storage.md) — ConfigMap, Secret, Volume, PV/PVC, persistência em apps stateful
 5. [Organização](./02-conceitos-basicos/05-organizacao-labels-namespaces.md) — Namespaces, Labels/Selectors, Requests/Limits, Scheduler
 

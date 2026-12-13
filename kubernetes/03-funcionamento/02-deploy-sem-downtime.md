@@ -72,7 +72,7 @@ O rollback é **outro rolling update**, só que na direção contrária — igua
 | **Rolling update** (padrão) | Troca gradual de Pods | Frota de táxis renovada aos poucos | Simples; v1 e v2 convivem por um tempo |
 | **Recreate** | Mata tudo, sobe a versão nova | Fechar a loja para reforma | **Tem downtime**; útil quando versões não podem coexistir |
 | **Blue-Green** | Dois ambientes completos (azul = atual, verde = novo); vira o tráfego de uma vez | Construir a loja nova ao lado e trocar a placa da entrada | Rollback instantâneo; custa 2× recursos durante a troca |
-| **Canary** | Manda uma fração pequena do tráfego (ex.: 5%) para a versão nova e observa | O **canário na mina de carvão**: um "sentinela" testa o ambiente antes de todos entrarem | Mais seguro; exige ferramentas extras (Ingress avançado, Argo Rollouts, service mesh) |
+| **Canary** | Manda uma fração pequena do tráfego (ex.: 5%) para a versão nova e observa | O **canário na mina de carvão**: um "sentinela" testa o ambiente antes de todos entrarem | Mais seguro; exige ferramentas extras (Gateway API com pesos, Argo Rollouts, service mesh) |
 
 ```mermaid
 flowchart TB
@@ -86,7 +86,7 @@ flowchart TB
     end
 ```
 
-> Blue-Green e Canary **não são nativos** do Deployment básico — em geral usam Ingress com pesos, [Argo Rollouts](https://argoproj.github.io/rollouts/) ou service mesh. Para a introdução, domine o rolling update; conheça os outros pelo conceito.
+> Blue-Green e Canary **não são nativos** do Deployment básico — em geral usam Gateway API (HTTPRoute com pesos), [Argo Rollouts](https://argoproj.github.io/rollouts/) ou service mesh. Para a introdução, domine o rolling update; conheça os outros pelo conceito.
 
 ### O rolling update em 4 quadros (diagramas oficiais)
 

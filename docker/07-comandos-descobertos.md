@@ -8,19 +8,26 @@ Anotações de comandos e comportamentos que apareceram durante a prática, alé
 docker run -d -it ubuntu bash
 ```
 
-Esse formato não entra automaticamente no container nem mantém a sessão interativa da forma esperada. O `-d` coloca o processo em segundo plano, enquanto o `-it` tenta abrir um terminal interativo — combinações que costumam confundir no começo.
+Esse formato funciona, mas **não** coloca você dentro do container. Ele cria o container em segundo plano (`-d`) e deixa um terminal (`-t`) e a entrada (`-i`) abertos para o `bash`. Como o `bash` fica esperando comandos nesse terminal, ele não termina, e o container continua rodando.
 
-Para entrar no Bash de um container Ubuntu, prefira:
-
-```bash
-docker run -it ubuntu bash
-```
-
-Para manter o container rodando em segundo plano sem entrar nele:
+É um jeito comum de manter um container vivo para entrar nele depois:
 
 ```bash
-docker run -d ubuntu sleep 1d
+docker run -d -it --name meu-ubuntu ubuntu bash
+docker exec -it meu-ubuntu bash   # abre um novo bash dentro do container
+docker attach meu-ubuntu          # ou conecta ao bash principal
 ```
+
+Cuidado com o `docker attach`: digitar `exit` encerra o bash principal e, com ele, o container. Para sair sem parar o container, use `Ctrl+P` seguido de `Ctrl+Q`. Com `docker exec`, o `exit` fecha só o bash extra.
+
+Compare:
+
+| Comando | Resultado |
+| --- | --- |
+| `docker run -it ubuntu bash` | Cria o container e já entra no bash |
+| `docker run -d -it ubuntu bash` | Cria o container em segundo plano, com o bash vivo, para entrar depois |
+| `docker run -d ubuntu bash` | Cria e o container para logo: sem terminal, o bash termina na hora |
+| `docker run -d ubuntu sleep 1d` | Mantém o container rodando com outro processo, sem precisar de terminal |
 
 ## Manter um container rodando com `sleep`
 
@@ -241,5 +248,5 @@ Acesso: `http://localhost:3333`
 | Situação | Aprendizado |
 | --- | --- |
 | Container para sozinho | Precisa de um processo principal contínuo, como `sleep`, `bash` ou `nginx` |
-| `-d` com `-it` | Combinação confusa; escolha detached (`-d`) ou interativo (`-it`) conforme o objetivo |
+| `-d` com `-it` | Funciona: mantém o bash vivo em segundo plano; para entrar depois, use `docker exec` ou `docker attach` |
 | `docker pause` | Congela o container sem encerrar os processos |

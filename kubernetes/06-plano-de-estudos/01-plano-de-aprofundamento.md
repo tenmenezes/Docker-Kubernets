@@ -32,7 +32,7 @@ flowchart LR
 |---|---|---|
 | 1 | Subir um nginx com 3 réplicas e acessar via Service | Deployment, Service, kubectl |
 | 2 | App própria (API) + banco PostgreSQL | ConfigMap, Secret, StatefulSet, PVC |
-| 3 | Expor tudo com Ingress e domínios locais | Ingress, Ingress Controller |
+| 3 | Expor tudo com Gateway API (Gateway + HTTPRoute) e domínios locais; depois comparar com um Ingress | Gateway API, Ingress, implementações (ex.: Envoy Gateway) |
 | 4 | Configurar probes, requests/limits e HPA; gerar carga e assistir escalar | Probes, HPA, Metrics Server |
 | 5 | Fazer um rolling update e um rollback ao vivo com `-w` | Estratégias de deploy |
 | 6 | Quebrar de propósito (imagem errada, limite baixo, probe ruim) e diagnosticar | Troubleshooting |
@@ -110,6 +110,6 @@ flowchart LR
 | De → Para | Sinal de prontidão |
 |---|---|
 | Fase 1 → 2 | Explica arquitetura, Pod, Deployment e Service sem consultar nada |
-| Fase 2 → 3 | Sobe app + banco + Ingress do zero, sem tutorial, e diagnostica um `CrashLoopBackOff` sozinho |
+| Fase 2 → 3 | Sobe app + banco + Gateway API do zero, sem tutorial, e diagnostica um `CrashLoopBackOff` sozinho |
 | Fase 3 → 4 | Empacota a app num chart Helm e tem dashboards no Grafana |
 | Fase 4 → 5 | Tem um cluster na nuvem gerenciado por Git (GitOps) com pipeline completo |

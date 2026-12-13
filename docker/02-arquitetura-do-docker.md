@@ -2,16 +2,23 @@
 
 ## Visão geral
 
-Quando você digita um comando Docker no terminal, o Docker Client envia o pedido para o Docker Daemon. O Daemon executa a ação usando o Docker Engine, conversando com o host e, quando necessário, com um registry.
+Quando você digita um comando Docker no terminal, o Docker Client envia o pedido, pela API do Docker, para o Docker Daemon (`dockerd`). O Daemon executa a ação no host e, quando necessário, conversa com um registry. Client, API e Daemon juntos formam o **Docker Engine**.
+
+Para rodar os containers de fato, o Daemon delega o trabalho para duas peças de mais baixo nível: o **containerd** e o **runc**.
 
 ```mermaid
 flowchart LR
-    U[Você no terminal] --> C[Docker Client]
-    C --> D[Docker Daemon]
-    D --> E[Docker Engine]
-    E --> H[Host]
-    E --> R[Registry]
-    R --> I[Imagens]
+    U[Você no terminal]
+
+    subgraph ENGINE["Docker Engine"]
+        C["Docker Client<br/>(CLI docker)"] -->|API REST| D["Docker Daemon<br/>(dockerd)"]
+    end
+
+    U --> C
+    D --> CT["containerd<br/>gerencia o ciclo de vida<br/>dos containers"]
+    CT --> RC["runc<br/>cria o processo isolado<br/>(namespaces + cgroups)"]
+    RC --> K["Container rodando no host"]
+    D <-->|pull / push| R[("Registry")]
 ```
 
 <img src="./images-example/Docker-Architecture.webp" alt="Arquitetura do Docker com client, host, daemon, registry, imagens e containers" width="720">
@@ -82,7 +89,7 @@ Nesse fluxo, o Daemon:
 
 ## Docker Engine
 
-O Docker Engine é o motor principal do Docker.
+O Docker Engine é o motor principal do Docker. Ele não é uma peça separada do Daemon: é o **conjunto** formado pelo Docker Client (CLI), pela API e pelo Docker Daemon (`dockerd`).
 
 Ele é responsável por:
 
@@ -99,8 +106,19 @@ Resumo:
 ```text
 Docker Client = comando que eu digito
 Docker Daemon = serviço que executa os comandos
-Docker Engine = conjunto principal que faz o Docker funcionar
+Docker Engine = conjunto principal (Client + API + Daemon)
 ```
+
+## containerd e runc
+
+O Daemon não cria os containers sozinho. Ele delega para duas ferramentas:
+
+| Peça | Papel |
+| --- | --- |
+| `containerd` | Container runtime de alto nível: baixa imagens, gerencia armazenamento e cuida do ciclo de vida dos containers |
+| `runc` | Runtime de baixo nível: pede ao kernel os namespaces e cgroups e inicia o processo isolado |
+
+Essa separação é importante para o Kubernetes. Ele não usa o Docker Engine para rodar containers: conversa direto com o `containerd` (ou com o CRI-O). Por isso imagens construídas com Docker continuam funcionando no Kubernetes. Veja [Arquitetura do cluster](../kubernetes/01-fundamentos/02-arquitetura-cluster.md).
 
 ## Registry
 

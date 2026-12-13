@@ -29,11 +29,14 @@ Em uma máquina virtual existe uma camada de isolamento chamada hypervisor. Ela 
 
 <img src="./images-example/vm-example.jpg" alt="Camadas de uma máquina virtual" width="720">
 
-Fluxo simplificado:
+Existem dois tipos de hypervisor:
 
-```text
-Hardware -> Sistema Operacional -> Hypervisor Tipo 2 -> Máquinas virtuais
-```
+| Tipo | Onde roda | Fluxo | Exemplos |
+| --- | --- | --- | --- |
+| Tipo 1 (bare metal) | Direto sobre o hardware, sem sistema operacional por baixo | `Hardware -> Hypervisor -> Máquinas virtuais` | VMware ESXi, Microsoft Hyper-V, Xen, KVM |
+| Tipo 2 (hospedado) | Como um programa dentro de um sistema operacional comum | `Hardware -> Sistema Operacional -> Hypervisor -> Máquinas virtuais` | VirtualBox, VMware Workstation, Parallels |
+
+Servidores de nuvem e data centers usam hypervisors do Tipo 1. O Tipo 2 é mais comum em computadores pessoais, para estudo e testes.
 
 O hypervisor isola as máquinas virtuais entre si e controla o acesso delas aos recursos físicos da máquina hospedeira.
 
@@ -62,33 +65,44 @@ Namespaces isolam a visão que cada container tem de determinados recursos do si
 | IPC | Comunicação entre processos, filas de mensagens e memória compartilhada |
 | MNT | Pontos de montagem e árvore de arquivos |
 | UTS | Hostname e identificação do sistema |
+| USER | Usuários e grupos: o `root` dentro do container pode ser mapeado para um usuário sem privilégios no host |
 
 ## Cgroups
 
 Cgroups, ou grupos de controle, permitem limitar e gerenciar recursos usados por processos. Eles ajudam a controlar quanto um container pode consumir de CPU, memória e outros recursos.
 
+Enquanto os namespaces controlam **o que** o container enxerga, os cgroups controlam **quanto** ele pode usar.
+
 ```mermaid
 flowchart TB
     subgraph HOST["Máquina hospedeira"]
-        K["Kernel do sistema operacional"]
+        K["Kernel do Linux<br/>aplica os limites dos cgroups"]
 
-        subgraph C1["Container 1"]
+        subgraph C1["Container 1 — cgroup: até 1 CPU e 512 MB"]
             A1["Processo: API Node.js"]
         end
 
-        subgraph C2["Container 2"]
+        subgraph C2["Container 2 — cgroup: até 2 CPUs e 2 GB"]
             A2["Processo: PostgreSQL"]
         end
 
-        subgraph C3["Container 3"]
+        subgraph C3["Container 3 — cgroup: até 0,5 CPU e 128 MB"]
             A3["Processo: Nginx"]
         end
 
-        K --> A1
-        K --> A2
-        K --> A3
+        K -->|limita CPU e memória| C1
+        K -->|limita CPU e memória| C2
+        K -->|limita CPU e memória| C3
     end
 ```
+
+No Docker, esses limites são definidos ao criar o container:
+
+```bash
+docker run -d --name api --cpus=1 --memory=512m minha-api
+```
+
+Se o processo tentar usar mais memória que o limite, o kernel o encerra (OOM kill). Se tentar usar mais CPU, ele é desacelerado, mas continua rodando. É a mesma ideia dos `requests` e `limits` do Kubernetes.
 
 ## Por que containers ajudam no desenvolvimento
 

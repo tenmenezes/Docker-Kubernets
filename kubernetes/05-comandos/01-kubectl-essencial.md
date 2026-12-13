@@ -6,7 +6,7 @@
 
 ## 0. Anatomia de um comando kubectl
 
-```
+```text
 kubectl <verbo> <tipo-de-recurso> [nome] [flags]
 kubectl get pods minha-api -n producao -o wide
 ```
@@ -59,9 +59,9 @@ Flags que funcionam em quase tudo:
 
 ### `kubectl get nodes`
 
-```
-NAME STATUS ROLES AGE VERSION
-minikube Ready control-plane 10d v1.30.0
+```text
+NAME       STATUS   ROLES           AGE   VERSION
+minikube   Ready    control-plane   10d   v1.30.0
 ```
 
 | Coluna | Significado |
@@ -76,10 +76,10 @@ Com `-o wide`, ganha: `INTERNAL-IP`, `EXTERNAL-IP`, `OS-IMAGE`, `KERNEL-VERSION`
 
 ### `kubectl get pods`
 
-```
-NAME READY STATUS RESTARTS AGE
-minha-api-7f9d5b6c4-x2k1p 1/1 Running 0 2d
-minha-api-7f9d5b6c4-9qwzt 0/1 CrashLoopBackOff 12 (2m ago) 1h
+```text
+NAME                        READY   STATUS             RESTARTS      AGE
+minha-api-7f9d5b6c4-x2k1p   1/1     Running            0             2d
+minha-api-7f9d5b6c4-9qwzt   0/1     CrashLoopBackOff   12 (2m ago)   1h
 ```
 
 | Coluna | Significado |
@@ -107,9 +107,9 @@ Com `-o wide`, ganha: `IP` (IP do Pod), `NODE` (em qual nó está — útil para
 
 ### `kubectl get deployments`
 
-```
-NAME READY UP-TO-DATE AVAILABLE AGE
-minha-api 3/3 3 3 2d
+```text
+NAME        READY   UP-TO-DATE   AVAILABLE   AGE
+minha-api   3/3     3            3           2d
 ```
 
 | Coluna | Significado |
@@ -122,10 +122,10 @@ minha-api 3/3 3 3 2d
 
 ### `kubectl get services`
 
-```
-NAME TYPE CLUSTER-IP EXTERNAL-IP PORT(S) AGE
-kubernetes ClusterIP 10.96.0.1 <none> 443/TCP 10d
-minha-api LoadBalancer 10.96.45.201 203.0.113.7 80:31234/TCP 2d
+```text
+NAME         TYPE           CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE
+kubernetes   ClusterIP      10.96.0.1      <none>        443/TCP        10d
+minha-api    LoadBalancer   10.96.45.201   203.0.113.7   80:31234/TCP   2d
 ```
 
 | Coluna | Significado |
@@ -246,8 +246,10 @@ flowchart TD
     B -->|CrashLoopBackOff| D["kubectl logs --previous<br/>por que o processo morreu?"]
     B -->|ImagePullBackOff| E["conferir nome/tag da imagem<br/>e credenciais do registry"]
     B -->|"Running mas 0/1 READY"| F["kubectl describe pod<br/>readiness probe falhando?"]
-    B -->|"Running 1/1, mas não responde"| G["kubectl port-forward para testar direto<br/>+ conferir selector do Service<br/>(kubectl get endpoints)"]
+    B -->|"Running 1/1, mas não responde"| G["kubectl port-forward para testar direto<br/>+ conferir selector do Service<br/>(kubectl get endpointslices<br/>-l kubernetes.io/service-name=nome-do-svc)"]
 ```
+
+> **Endpoints × EndpointSlices.** Para conferir quais Pods estão atrás de um Service, use `kubectl get endpointslices -l kubernetes.io/service-name=<nome-do-service>`. A coluna `ENDPOINTS` mostra os IPs dos Pods prontos; se ela estiver vazia, o selector do Service não casa com nenhum Pod pronto. O comando antigo, `kubectl get endpoints`, ainda funciona, mas a API `Endpoints` está obsoleta desde a v1.33 e mostra um aviso.
 ---
 
 ## Checklist de compreensão
