@@ -12,7 +12,7 @@ flowchart TD
     B -- "Aprender / testar<br/>na minha máquina" --> C{Recursos da máquina?}
     C -- "Poucos (4GB RAM)" --> KIND["kind ou k3d<br/>(clusters em containers)"]
     C -- "Razoáveis (8GB+)" --> MINI["minikube<br/>(o mais didático)"]
-    C -- "Já uso Docker Desktop" --> DD["Docker Desktop<br/>(1 clique para habilitar)"]
+    C -- "Já uso Docker Desktop" --> DD["Docker Desktop<br/>(habilitar nas configurações)"]
     B -- "Homelab / edge /<br/>Raspberry Pi" --> K3S["k3s<br/>(K8s leve, binário único)"]
     B -- "Produção /<br/>projeto profissional" --> D{Onde?}
     D -- "Nuvem" --> MAN["Gerenciado:<br/>EKS (AWS), GKE (Google), AKS (Azure)"]
@@ -55,7 +55,7 @@ docker --version
 | **minikube** | Cria 1 cluster em VM ou container | Mais didático; addons prontos (`ingress`, `metrics-server`, `dashboard`) | Mais pesado |
 | **kind** | Clusters dentro de containers Docker | Leve, rápido, multi-node fácil; padrão em CI | Menos "conveniências" prontas |
 | **k3s / k3d** | Distribuição leve da Rancher (k3d = k3s em Docker) | Muito leve; serve até para produção edge | Alguns componentes diferem do K8s "cheio" |
-| **Docker Desktop** | Checkbox nas configurações | Zero esforço | 1 nó só, pouco configurável |
+| **Docker Desktop** | Opção nas configurações; nas versões recentes, permite escolher entre `kubeadm` (1 nó) e `kind` (vários nós) | Zero esforço | Menos configurável que minikube/kind direto |
 | **Playgrounds online** | [Killercoda](https://killercoda.com/), [Play with Kubernetes](https://labs.play-with-k8s.com/) | Nada para instalar | Sessões temporárias |
 
 ### Passo a passo: minikube (recomendado para começar)
@@ -73,7 +73,7 @@ kubectl get nodes # deve mostrar 1 nó "Ready"
 kubectl cluster-info
 
 # 4. Addons úteis para os estudos
-minikube addons enable ingress
+minikube addons enable ingress # instala o ingress-nginx, que foi aposentado; serve para estudar Ingress, não para projetos novos
 minikube addons enable metrics-server
 minikube dashboard # interface web
 

@@ -39,6 +39,34 @@ flowchart TB
 - **Regra geral:** **1 container por Pod**. Cada Pod roda uma instância da sua aplicação.
 - **Exceção — sidecars:** containers auxiliares no mesmo Pod, ex.: um coletor de logs, um proxy de service mesh (Istio). É o "morador de apoio" que vive junto porque precisa do mesmo endereço.
 
+### Sidecars nativos
+
+Antes, um sidecar era só "mais um container" na lista `containers`. Isso causava problemas: não havia garantia de que ele subisse **antes** da aplicação, e em Jobs ele impedia o Pod de terminar, porque continuava rodando depois que a tarefa acabava.
+
+Hoje o Kubernetes tem **sidecars nativos**: habilitados por padrão desde a v1.29 e estáveis desde a v1.33. Um sidecar nativo é declarado em `initContainers` com `restartPolicy: Always`:
+
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: app-com-sidecar
+spec:
+  initContainers:
+    - name: coletor-de-logs
+      image: fluent/fluent-bit:3.2
+      restartPolicy: Always # é isso que transforma o init container em sidecar
+  containers:
+    - name: app
+      image: minha-api:v2
+```
+
+| | Sidecar "antigo" (em `containers`) | Sidecar nativo (em `initContainers` + `restartPolicy: Always`) |
+|---|---|---|
+| Ordem de início | Sem garantia | Sobe **antes** da aplicação |
+| Ordem de encerramento | Sem garantia | Encerra **depois** da aplicação |
+| Em Jobs | Impede o Job de terminar | Não atrapalha: o Job termina quando a aplicação termina |
+| Reinício | Segue a política do Pod | Reiniciado sempre que parar |
+
 ## 3. Características importantes do Pod
 
 ### Pods são efêmeros (descartáveis)
@@ -114,6 +142,7 @@ Anatomia de **todo** manifesto Kubernetes (decore estes 4 campos):
 - [ ] O que dois containers do mesmo Pod compartilham?
 - [ ] O que significa dizer que Pods são efêmeros? Cite 2 consequências práticas.
 - [ ] Quando faz sentido ter mais de um container no mesmo Pod?
+- [ ] Como se declara um sidecar nativo e que problema ele resolve?
 
 ## Referências oficiais
 

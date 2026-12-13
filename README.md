@@ -22,7 +22,7 @@ flowchart LR
 | Pasta | Conteúdo | Ponto de partida |
 | --- | --- | --- |
 | [`docker/`](./docker/) | Trilha completa de Docker: containers vs. VMs, arquitetura (Client, Daemon, Engine, registries), imagens e Dockerfile, ciclo de vida de containers, volumes, redes, Docker Compose, referência de comandos e integração com cloud (AWS Elastic Beanstalk) | [README da trilha Docker](./docker/README.md) |
-| [`kubernetes/`](./kubernetes/) | Trilha de introdução ao Kubernetes: por que orquestração e arquitetura do cluster; Pods, Workloads, Services/Ingress, ConfigMap/Secret, Volumes/PV/PVC, Namespaces e Labels; auto healing, escalabilidade e deploy sem downtime; formas de instalação (local e profissional); kubectl essencial com colunas explicadas; e plano de aprofundamento com certificações | [README da trilha Kubernetes](./kubernetes/README.md) |
+| [`kubernetes/`](./kubernetes/) | Trilha de introdução ao Kubernetes: por que orquestração e arquitetura do cluster; Pods, Workloads, Services/Ingress/Gateway API, ConfigMap/Secret, Volumes/PV/PVC, Namespaces e Labels; auto healing, escalabilidade e deploy sem downtime; formas de instalação (local e profissional); kubectl essencial com colunas explicadas; e plano de aprofundamento com certificações | [README da trilha Kubernetes](./kubernetes/README.md) |
 
 ## Ordem de estudo recomendada
 

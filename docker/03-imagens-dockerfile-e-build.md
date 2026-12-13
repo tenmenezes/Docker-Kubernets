@@ -233,17 +233,21 @@ As camadas não são exclusivas de uma única imagem. Se duas imagens usam a mes
 docker history tenmenezes/allbooks:1.1
 ```
 
-Saída demonstrativa:
+Saída demonstrativa (imagem construída com BuildKit, o builder padrão desde o Docker 23):
 
 ```text
 IMAGE          CREATED        CREATED BY                                      SIZE      COMMENT
-a1b2c3d4e5f6   2 hours ago    /bin/sh -c #(nop) CMD ["npm","run","dev"]       0B
-<missing>      2 hours ago    /bin/sh -c #(nop) EXPOSE 3000                   0B
-<missing>      2 hours ago    /bin/sh -c #(nop) COPY . .                      12MB
-<missing>      2 hours ago    /bin/sh -c npm install                          238MB
-<missing>      3 weeks ago    /bin/sh -c #(nop) WORKDIR /app                  0B
-<missing>      3 weeks ago    /bin/sh -c #(nop) FROM node:20                  1.1GB
+a1b2c3d4e5f6   2 hours ago    CMD ["npm" "run" "dev"]                         0B        buildkit.dockerfile.v0
+<missing>      2 hours ago    EXPOSE map[3000/tcp:{}]                         0B        buildkit.dockerfile.v0
+<missing>      2 hours ago    COPY . . # buildkit                             12MB      buildkit.dockerfile.v0
+<missing>      2 hours ago    RUN /bin/sh -c npm install # buildkit           238MB     buildkit.dockerfile.v0
+<missing>      2 hours ago    COPY package*.json ./ # buildkit                420kB     buildkit.dockerfile.v0
+<missing>      2 hours ago    WORKDIR /app                                    0B        buildkit.dockerfile.v0
+<missing>      3 weeks ago    CMD ["node"]                                    0B        buildkit.dockerfile.v0
+<missing>      3 weeks ago    ...                                             ...       (demais camadas da imagem base node:20)
 ```
+
+Repare que a instrução `FROM` não aparece como uma linha. No lugar dela aparecem, embaixo, as camadas da própria imagem base (`node:20`). O formato exato pode variar um pouco entre versões do Docker; builds antigos, feitos sem BuildKit, mostram linhas como `/bin/sh -c #(nop) EXPOSE 3000`.
 
 | Coluna | Significado |
 | --- | --- |
@@ -251,7 +255,7 @@ a1b2c3d4e5f6   2 hours ago    /bin/sh -c #(nop) CMD ["npm","run","dev"]       0B
 | `CREATED` | Quando aquela camada foi criada |
 | `CREATED BY` | Comando ou instrução que gerou a camada |
 | `SIZE` | Quanto aquela camada adicionou ao tamanho da imagem |
-| `COMMENT` | Comentário opcional, normalmente vazio |
+| `COMMENT` | Comentário opcional; com BuildKit, aparece `buildkit.dockerfile.v0` |
 
 Se a ordem das instruções muda, a sequência de camadas também muda. Isso pode gerar uma nova imagem e reduzir o reaproveitamento do cache.
 

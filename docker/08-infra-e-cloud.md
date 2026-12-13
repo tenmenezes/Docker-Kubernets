@@ -37,7 +37,7 @@ Para o Elastic Beanstalk entender qual imagem buscar no Docker Hub e como subir 
 
 ### `Dockerrun.aws.json`
 
-Arquivo de referência do projeto: [`curso-react-alurabooks/Dockerrun.aws.json`](./curso-react-alurabooks/Dockerrun.aws.json).
+Arquivo usado no projeto All Books (o projeto fica fora deste repositório):
 
 ```json
 {
@@ -61,6 +61,8 @@ Arquivo de referência do projeto: [`curso-react-alurabooks/Dockerrun.aws.json`]
 | `Image.Update` | Indica se o Beanstalk deve atualizar a imagem quando houver nova versão |
 | `Ports.ContainerPort` | Porta exposta pela aplicação dentro do container |
 
+> **Versões do formato.** A versão `1` é a usada para **um único container** na plataforma Docker do Elastic Beanstalk (Amazon Linux 2 e Amazon Linux 2023). A versão `2` é da plataforma baseada em ECS, para vários containers. A plataforma antiga "Docker running on 64bit Amazon Linux" (a primeira geração, que muitos cursos usam) foi aposentada. Nas plataformas atuais também é possível enviar direto um `docker-compose.yml` em vez do `Dockerrun.aws.json`. Antes de implantar, confira na [documentação da plataforma Docker do Elastic Beanstalk](https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/create_deploy_docker.html) qual formato a versão escolhida aceita.
+
 ### Implantar no Elastic Beanstalk
 
 1. Monte e publique a imagem no Docker Hub (ex.: `tenmenezes/allbooks:1.2`).
@@ -78,10 +80,9 @@ Para aprofundar: [Docker Compose para compor uma aplicação](https://www.alura.
 
 ### `docker-compose.yml` do All Books
 
-Arquivo de referência: [`curso-react-alurabooks/docker-compose.yml`](./curso-react-alurabooks/docker-compose.yml).
+Arquivo usado no projeto All Books (fora deste repositório), já sem a linha `version`:
 
 ```yml
-version: "3.9"
 services:
   server:
     build: .
@@ -94,7 +95,6 @@ Nesse exemplo, o serviço `server` constrói um container a partir do Dockerfile
 
 | Componente | O que é | O que faz |
 | --- | --- | --- |
-| `version: "3.9"` | Versão do formato do Compose | Diz ao Docker qual sintaxe do `docker-compose.yml` interpretar |
 | `services` | Lista de serviços da aplicação | Cada serviço vira um (ou mais) containers |
 | `server` | Nome lógico do serviço | Identifica o serviço dentro do Compose; pode haver outros (banco, cache etc.) |
 | `build: .` | Contexto de build | Usa o `Dockerfile` da pasta atual para construir a imagem |
@@ -107,6 +107,8 @@ Acesso local depois de subir:
 ```text
 http://localhost:8080
 ```
+
+> **E a linha `version`?** Arquivos antigos começam com `version: "3.9"` (ou outra versão). No Docker Compose v2, o comando `docker compose` atual, essa linha está **obsoleta**: é ignorada e gera o aviso `the attribute version is obsolete`. Pode remover sem medo.
 
 ### Subir o Compose
 
@@ -144,26 +146,34 @@ Para aprofundar: [Kubernetes: conhecendo a orquestração de containers](https:/
 flowchart TB
     USER["Usuário / Desenvolvedor"]
     API["API Server"]
-    CTRL["Control Plane\n(Controllers + Scheduler)"]
-    ETCD["etcd\n(estado do cluster)"]
+    CTRL["Controllers + Scheduler"]
+    ETCD["etcd<br/>(estado do cluster)"]
 
     subgraph CLUSTER["Cluster Kubernetes"]
+        subgraph CP["Control Plane"]
+            API
+            CTRL
+            ETCD
+        end
+
         subgraph NODE1["Worker Node 1"]
-            P1["Pod A\naplicação"]
-            P2["Pod B\naplicação"]
+            P1["Pod A<br/>aplicação"]
+            P2["Pod B<br/>aplicação"]
         end
 
         subgraph NODE2["Worker Node 2"]
-            P3["Pod C\naplicação"]
+            P3["Pod C<br/>aplicação"]
         end
     end
 
     USER --> API
-    API --> CTRL
-    CTRL --> ETCD
-    CTRL --> NODE1
-    CTRL --> NODE2
+    CTRL <--> API
+    API <--> ETCD
+    API <--> NODE1
+    API <--> NODE2
 ```
+
+> Todos os componentes conversam pelo **API Server**. Ele é o único que lê e grava no etcd. Os controllers e o Scheduler observam o cluster através dele, e os Worker Nodes (pelo kubelet) também recebem as ordens por ele. Detalhes em [Arquitetura do cluster](../kubernetes/01-fundamentos/02-arquitetura-cluster.md).
 
 | Peça | Papel curto |
 | --- | --- |
